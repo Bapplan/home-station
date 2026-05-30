@@ -1,2 +1,7 @@
-"""Routes for this app (registered in Task 14)."""
-urlpatterns = []
+"""Document routes."""
+from rest_framework.routers import DefaultRouter
+from .views import DocumentViewSet
+
+router = DefaultRouter()
+router.register("documents", DocumentViewSet, basename="document")
+urlpatterns = router.urls
