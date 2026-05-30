@@ -1,2 +1,7 @@
-"""Routes for this app (registered in Task 14)."""
-urlpatterns = []
+"""Project routes."""
+from rest_framework.routers import DefaultRouter
+from .views import ProjectViewSet
+
+router = DefaultRouter()
+router.register("projects", ProjectViewSet, basename="project")
+urlpatterns = router.urls
