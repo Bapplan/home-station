@@ -1,2 +1,7 @@
-"""Routes for this app (registered in Task 14)."""
-urlpatterns = []
+"""Core routes — dashboard summary."""
+from django.urls import path
+from .views import dashboard_summary
+
+urlpatterns = [
+    path("dashboard/summary/", dashboard_summary, name="dashboard-summary"),
+]
