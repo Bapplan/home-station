@@ -1,10 +1,9 @@
 /**
  * Code-based TanStack Router setup.
  *
- * Root layout: top nav + <Outlet/>. Each child route renders a placeholder
- * for now — content is filled in by Tasks 18 (home dashboard cards),
- * 19 (projects/wiki/review), and 20 (services history). Routes live in
- * src/routes/*.tsx so they can grow independently.
+ * Each route is bound to its own const so TS can track paths in the
+ * generated Register type — Link components get full autocomplete +
+ * type-checked params.
  */
 import {
   Link,
@@ -49,21 +48,48 @@ const rootRoute = createRootRoute({
 });
 
 // ─────────────────────────────────────────────
-// Child routes — each maps a path to a route component
+// Child routes — each declared as a const so TanStack Router can
+// infer the full path map into the Register interface below.
 // ─────────────────────────────────────────────
-const childRoutes = [
-  createRoute({ getParentRoute: () => rootRoute, path: "/",         component: HomeRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/projects",       component: ProjectsRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/projects/$slug", component: ProjectDetailRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/wiki",     component: WikiRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/review",   component: ReviewRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/services", component: ServicesRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/agents",   component: AgentsRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/search",   component: SearchRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsRoute }),
-];
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/", component: HomeRoute,
+});
+const projectsRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/projects", component: ProjectsRoute,
+});
+const projectDetailRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/projects/$slug", component: ProjectDetailRoute,
+});
+const wikiRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/wiki", component: WikiRoute,
+});
+const reviewRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/review", component: ReviewRoute,
+});
+const servicesRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/services", component: ServicesRoute,
+});
+const agentsRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/agents", component: AgentsRoute,
+});
+const searchRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/search", component: SearchRoute,
+});
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute, path: "/settings", component: SettingsRoute,
+});
 
-const routeTree = rootRoute.addChildren(childRoutes);
+const routeTree = rootRoute.addChildren([
+  homeRoute,
+  projectsRoute,
+  projectDetailRoute,
+  wikiRoute,
+  reviewRoute,
+  servicesRoute,
+  agentsRoute,
+  searchRoute,
+  settingsRoute,
+]);
 
 // ─────────────────────────────────────────────
 // Router instance + type registration
