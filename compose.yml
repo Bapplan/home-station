@@ -1,0 +1,132 @@
+# ─────────────────────────────────────────────
+# compose.yml — full prod-like stack for `just up`.
+# Dev-DB only (postgres + redis) lives in compose.dev.yml — do not merge.
+#
+# External host paths injected via .env:
+#   HOST_KNOWLEDGE_VAULT, HOST_HERMES_DATA, HOST_PROJECTS
+# All three are mounted :ro (read-only) per spec §1.4 and §18.
+# ─────────────────────────────────────────────
+
+services:
+
+  # ─────────────────────────────────────────────
+  # Infrastructure — postgres + redis with healthchecks.
+  # Backend and worker depend_on these with condition: service_healthy.
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:17.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7.4
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ─────────────────────────────────────────────
+  # Backend — Django runserver (MVP; no gunicorn yet).
+  # Source bind-mount enables hot-reload without rebuilding the image.
+  # External data dirs mounted :ro — never write back to host data.
+  # ─────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+    command: uv run manage.py runserver 0.0.0.0:8000
+    user: "1000:1000"
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      KNOWLEDGE_VAULT_PATH: /knowledge-vault
+      HERMES_DATA_PATH: /hermes-data
+      PROJECTS_PATH: /projects
+    volumes:
+      - ./backend:/app
+      - ${HOST_KNOWLEDGE_VAULT}:/knowledge-vault:ro
+      - ${HOST_HERMES_DATA}:/hermes-data:ro
+      - ${HOST_PROJECTS}:/projects:ro
+    ports:
+      - "8000:8000"
+    env_file: [.env]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+
+  # ─────────────────────────────────────────────
+  # Worker — same image as backend, different command (django-q2 qcluster).
+  # Shares all mounts; also :ro on external data dirs.
+  # ─────────────────────────────────────────────
+  worker:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+    command: uv run manage.py qcluster
+    user: "1000:1000"
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      KNOWLEDGE_VAULT_PATH: /knowledge-vault
+      HERMES_DATA_PATH: /hermes-data
+      PROJECTS_PATH: /projects
+    volumes:
+      - ./backend:/app
+      - ${HOST_KNOWLEDGE_VAULT}:/knowledge-vault:ro
+      - ${HOST_HERMES_DATA}:/hermes-data:ro
+      - ${HOST_PROJECTS}:/projects:ro
+    env_file: [.env]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+
+  # ─────────────────────────────────────────────
+  # Frontend — Vite dev server with hot-reload.
+  # node_modules is an anonymous volume so the container's copy is used
+  # instead of the (absent or host-platform) node_modules from the bind-mount.
+  # ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend/Dockerfile
+    command: npm run dev -- --host
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+  # ─────────────────────────────────────────────
+  # Neo4j — optional graph database; only started with --profile graph.
+  # Usage: docker compose --profile graph up
+  # ─────────────────────────────────────────────
+  neo4j:
+    image: neo4j:5
+    profiles: [graph]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+
+volumes:
+  postgres_data:
+  neo4j_data:
