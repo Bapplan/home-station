@@ -1,4 +1,5 @@
 """Serializers for ServiceStatus + ServiceCheck."""
+
 from rest_framework import serializers
 from .models import ServiceStatus, ServiceCheck
 

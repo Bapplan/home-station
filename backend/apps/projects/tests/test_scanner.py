@@ -4,6 +4,7 @@ scan_project_repos: caches git metadata, computes readiness score.
 Uses real git via subprocess so the tests prove the command works end-to-end
 against a tmp repo. Skips projects whose local_path doesn't exist.
 """
+
 import subprocess
 import pytest
 from pathlib import Path
@@ -13,9 +14,21 @@ from apps.projects.models import Project
 
 def _init_repo(path: Path) -> None:
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=path, check=True)
-    subprocess.run(["git", "-c", "user.email=x@x", "-c", "user.name=x",
-                    "commit", "--allow-empty", "-qm", "init"],
-                   cwd=path, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.email=x@x",
+            "-c",
+            "user.name=x",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "init",
+        ],
+        cwd=path,
+        check=True,
+    )
 
 
 @pytest.mark.django_db
@@ -66,8 +79,14 @@ def test_readiness_full_when_all_docs_present(tmp_path: Path):
     repo = tmp_path / "full"
     repo.mkdir()
     _init_repo(repo)
-    for doc in ["AGENTS.md", "PROJECT_CONTEXT.md", "ARCHITECTURE.md",
-                "DECISIONS.md", "TODO.md", "README.md"]:
+    for doc in [
+        "AGENTS.md",
+        "PROJECT_CONTEXT.md",
+        "ARCHITECTURE.md",
+        "DECISIONS.md",
+        "TODO.md",
+        "README.md",
+    ]:
         (repo / doc).write_text("x")
 
     Project.objects.create(name="Full", slug="full", local_path=str(repo))
@@ -96,8 +115,9 @@ def test_readiness_partial(tmp_path: Path):
 
 @pytest.mark.django_db
 def test_scan_skips_missing_path(tmp_path: Path):
-    Project.objects.create(name="Gone", slug="gone",
-                           local_path=str(tmp_path / "does-not-exist"))
+    Project.objects.create(
+        name="Gone", slug="gone", local_path=str(tmp_path / "does-not-exist")
+    )
     call_command("scan_project_repos")
     p = Project.objects.get(slug="gone")
     assert p.git_metadata == {}

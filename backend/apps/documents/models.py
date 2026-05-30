@@ -1,4 +1,5 @@
 """Documents (notes, PDFs, etc.) — MVP stores metadata + short summary only."""
+
 from django.db import models
 from apps.core.models import BaseModel
 
@@ -29,13 +30,15 @@ class Document(BaseModel):
     path_hash = models.CharField(max_length=64, unique=True)
     content_hash = models.CharField(max_length=64, blank=True)
     document_type = models.CharField(
-        max_length=40, choices=DocumentType.choices,
+        max_length=40,
+        choices=DocumentType.choices,
     )
     summary = models.TextField(blank=True)
     tags = models.JSONField(default=list, blank=True)
     project = models.ForeignKey(
         "projects.Project",
-        null=True, blank=True,
+        null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name="documents",
     )

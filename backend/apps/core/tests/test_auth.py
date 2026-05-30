@@ -4,6 +4,7 @@ Auth gate — every MVP endpoint must require authentication.
 Parametrized over a representative subset of endpoints across all apps.
 If any view drops the default IsAuthenticated, this test catches it.
 """
+
 import pytest
 from rest_framework.test import APIClient
 
@@ -34,6 +35,7 @@ def test_endpoint_requires_auth(url):
     Returns 401/403 if auth gate works; returns 200 = regression.
     """
     resp = APIClient().get(url)
-    assert resp.status_code in (401, 403), (
-        f"{url} unexpectedly returned {resp.status_code} — auth gate broken?"
-    )
+    assert resp.status_code in (
+        401,
+        403,
+    ), f"{url} unexpectedly returned {resp.status_code} — auth gate broken?"

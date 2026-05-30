@@ -5,6 +5,7 @@ ServiceCheck is a thin time-series row written by check_services. Splitting
 status from history lets the dashboard show 'now' cheaply while keeping
 trend data for flakiness analysis.
 """
+
 from django.db import models
 from apps.core.models import BaseModel
 
@@ -12,6 +13,7 @@ from apps.core.models import BaseModel
 # ─────────────────────────────────────────────
 # Service type choices — enumerates all monitored service categories
 # ─────────────────────────────────────────────
+
 
 class ServiceType(models.TextChoices):
     HTTP = "http", "HTTP endpoint"
@@ -24,6 +26,7 @@ class ServiceType(models.TextChoices):
 # ─────────────────────────────────────────────
 # ServiceStatus — one row per service, updated in place on each check
 # ─────────────────────────────────────────────
+
 
 class ServiceStatus(BaseModel):
     """Tracks the current known status of a single monitored service."""
@@ -44,6 +47,7 @@ class ServiceStatus(BaseModel):
 # ServiceCheck — append-only time-series rows, never updated in place
 # ─────────────────────────────────────────────
 
+
 class ServiceCheck(models.Model):
     """Append-only time-series row written by check_services.
 
@@ -52,7 +56,9 @@ class ServiceCheck(models.Model):
     """
 
     service = models.ForeignKey(
-        ServiceStatus, on_delete=models.CASCADE, related_name="checks",
+        ServiceStatus,
+        on_delete=models.CASCADE,
+        related_name="checks",
     )
     status = models.CharField(max_length=50)
     latency_ms = models.PositiveIntegerField(null=True, blank=True)

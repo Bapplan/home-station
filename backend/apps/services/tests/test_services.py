@@ -1,4 +1,5 @@
 """ServiceStatus + ServiceCheck: defaults, history append-only, ordering."""
+
 import pytest
 from django.db import IntegrityError
 from apps.services.models import ServiceStatus, ServiceCheck, ServiceType
@@ -7,7 +8,8 @@ from apps.services.models import ServiceStatus, ServiceCheck, ServiceType
 @pytest.mark.django_db
 def test_service_status_defaults():
     s = ServiceStatus.objects.create(
-        name="Postgres", slug="postgres",
+        name="Postgres",
+        slug="postgres",
         service_type=ServiceType.DATABASE,
     )
     assert s.current_status == "unknown"
@@ -18,17 +20,18 @@ def test_service_status_defaults():
 
 @pytest.mark.django_db
 def test_service_slug_unique():
-    ServiceStatus.objects.create(
-        name="A", slug="dup", service_type=ServiceType.HTTP)
+    ServiceStatus.objects.create(name="A", slug="dup", service_type=ServiceType.HTTP)
     with pytest.raises(IntegrityError):
         ServiceStatus.objects.create(
-            name="B", slug="dup", service_type=ServiceType.HTTP)
+            name="B", slug="dup", service_type=ServiceType.HTTP
+        )
 
 
 @pytest.mark.django_db
 def test_history_appends_and_orders_newest_first():
     svc = ServiceStatus.objects.create(
-        name="Postgres", slug="pg", service_type=ServiceType.DATABASE)
+        name="Postgres", slug="pg", service_type=ServiceType.DATABASE
+    )
     c1 = ServiceCheck.objects.create(service=svc, status="ok", latency_ms=2)
     c2 = ServiceCheck.objects.create(service=svc, status="ok", latency_ms=3)
     assert svc.checks.count() == 2
@@ -41,7 +44,8 @@ def test_history_appends_and_orders_newest_first():
 @pytest.mark.django_db
 def test_check_cascades_on_service_delete():
     svc = ServiceStatus.objects.create(
-        name="x", slug="x", service_type=ServiceType.HTTP)
+        name="x", slug="x", service_type=ServiceType.HTTP
+    )
     ServiceCheck.objects.create(service=svc, status="ok")
     svc.delete()
     assert ServiceCheck.objects.count() == 0
@@ -49,5 +53,9 @@ def test_check_cascades_on_service_delete():
 
 def test_service_type_choices():
     assert set(ServiceType.values) == {
-        "http", "docker", "database", "process", "file_path"
+        "http",
+        "docker",
+        "database",
+        "process",
+        "file_path",
     }

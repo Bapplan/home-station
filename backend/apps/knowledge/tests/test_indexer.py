@@ -2,6 +2,7 @@
 index_knowledge_vault: walks vault, parses frontmatter, idempotent via
 content_hash, raises ReviewItems for missing-frontmatter / stale.
 """
+
 import os
 import pytest
 from datetime import datetime, timedelta
@@ -70,8 +71,7 @@ def test_indexer_is_idempotent_via_content_hash(fake_vault, settings):
 def test_indexer_raises_missing_frontmatter_review(fake_vault, settings):
     settings.KNOWLEDGE_VAULT_PATH = fake_vault
     call_command("index_knowledge_vault")
-    item = ReviewItem.objects.filter(
-        dedupe_key="missing_fm:personal/no_fm.md").first()
+    item = ReviewItem.objects.filter(dedupe_key="missing_fm:personal/no_fm.md").first()
     assert item is not None
     assert item.item_type == ReviewItemType.WIKI_UPDATE
     assert item.status == ReviewItemStatus.OPEN

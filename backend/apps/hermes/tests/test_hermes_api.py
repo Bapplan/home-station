@@ -1,4 +1,5 @@
 """Hermes read-only endpoints — must work whether or not hermes files exist."""
+
 import json
 import pytest
 from pathlib import Path
@@ -50,4 +51,5 @@ def test_skills_empty(client, settings, tmp_path: Path):
 @pytest.mark.django_db
 def test_requires_auth():
     from rest_framework.test import APIClient
+
     assert APIClient().get("/api/hermes/status/").status_code in (401, 403)

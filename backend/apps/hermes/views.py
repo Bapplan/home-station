@@ -1,4 +1,5 @@
 """Read-only Hermes endpoints — thin wrappers over HermesReader."""
+
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -20,6 +21,7 @@ def _reader() -> HermesReader:
 # Hermes status endpoint
 # ─────────────────────────────────────────────
 
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def hermes_status(request):
@@ -31,6 +33,7 @@ def hermes_status(request):
 # Hermes sessions endpoint
 # ─────────────────────────────────────────────
 
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def hermes_sessions(request):
@@ -41,6 +44,7 @@ def hermes_sessions(request):
 # ─────────────────────────────────────────────
 # Hermes skills endpoint
 # ─────────────────────────────────────────────
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])

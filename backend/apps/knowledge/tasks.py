@@ -1,4 +1,5 @@
 """Thin task shim — django-q2 references it by dotted path."""
+
 from django.core.management import call_command
 
 

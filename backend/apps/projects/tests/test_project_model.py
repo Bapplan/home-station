@@ -1,4 +1,5 @@
 """Project model: defaults, slug uniqueness, index, status enum."""
+
 import pytest
 from django.db import IntegrityError
 from apps.projects.models import Project, ProjectStatus

@@ -1,4 +1,5 @@
 """Knowledge routes — pages list + health aggregate."""
+
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 

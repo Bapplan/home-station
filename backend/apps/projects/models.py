@@ -1,4 +1,5 @@
 """Project registry — one row per dev project the dashboard tracks."""
+
 from django.db import models
 from apps.core.models import BaseModel
 
@@ -6,6 +7,7 @@ from apps.core.models import BaseModel
 # ─────────────────────────────────────────────
 # Status Enum — lifecycle states for a project
 # ─────────────────────────────────────────────
+
 
 class ProjectStatus(models.TextChoices):
     """Lifecycle state of a tracked project."""
@@ -19,6 +21,7 @@ class ProjectStatus(models.TextChoices):
 # ─────────────────────────────────────────────
 # Project — core registry model
 # ─────────────────────────────────────────────
+
 
 class Project(BaseModel):
     """

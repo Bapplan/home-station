@@ -1,4 +1,5 @@
 """Read-only project endpoints + readiness/git-status custom actions."""
+
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -10,6 +11,7 @@ from .serializers import ProjectSerializer
 # ─────────────────────────────────────────────
 # ViewSet — list + retrieve only; no mutations
 # ─────────────────────────────────────────────
+
 
 class ProjectViewSet(
     mixins.ListModelMixin,

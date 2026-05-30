@@ -1,4 +1,5 @@
 """ModelUsage read endpoints."""
+
 from rest_framework import mixins, viewsets
 from .models import ModelUsage
 from .serializers import ModelUsageSerializer

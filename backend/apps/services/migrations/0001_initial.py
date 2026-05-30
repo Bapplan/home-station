@@ -6,45 +6,83 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='ServiceStatus',
+            name="ServiceStatus",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('name', models.CharField(max_length=120)),
-                ('slug', models.SlugField(unique=True)),
-                ('service_type', models.CharField(choices=[('http', 'HTTP endpoint'), ('docker', 'Docker container'), ('database', 'Database'), ('process', 'Process'), ('file_path', 'File path')], max_length=60)),
-                ('url', models.URLField(blank=True)),
-                ('current_status', models.CharField(default='unknown', max_length=50)),
-                ('last_checked_at', models.DateTimeField(blank=True, null=True)),
-                ('metadata', models.JSONField(blank=True, default=dict)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("name", models.CharField(max_length=120)),
+                ("slug", models.SlugField(unique=True)),
+                (
+                    "service_type",
+                    models.CharField(
+                        choices=[
+                            ("http", "HTTP endpoint"),
+                            ("docker", "Docker container"),
+                            ("database", "Database"),
+                            ("process", "Process"),
+                            ("file_path", "File path"),
+                        ],
+                        max_length=60,
+                    ),
+                ),
+                ("url", models.URLField(blank=True)),
+                ("current_status", models.CharField(default="unknown", max_length=50)),
+                ("last_checked_at", models.DateTimeField(blank=True, null=True)),
+                ("metadata", models.JSONField(blank=True, default=dict)),
             ],
             options={
-                'ordering': ['-created_at'],
-                'abstract': False,
+                "ordering": ["-created_at"],
+                "abstract": False,
             },
         ),
         migrations.CreateModel(
-            name='ServiceCheck',
+            name="ServiceCheck",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('status', models.CharField(max_length=50)),
-                ('latency_ms', models.PositiveIntegerField(blank=True, null=True)),
-                ('error', models.TextField(blank=True)),
-                ('checked_at', models.DateTimeField(auto_now_add=True, db_index=True)),
-                ('service', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='checks', to='services.servicestatus')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("status", models.CharField(max_length=50)),
+                ("latency_ms", models.PositiveIntegerField(blank=True, null=True)),
+                ("error", models.TextField(blank=True)),
+                ("checked_at", models.DateTimeField(auto_now_add=True, db_index=True)),
+                (
+                    "service",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="checks",
+                        to="services.servicestatus",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-checked_at'],
-                'indexes': [models.Index(fields=['service', 'checked_at'], name='services_se_service_88bd52_idx')],
+                "ordering": ["-checked_at"],
+                "indexes": [
+                    models.Index(
+                        fields=["service", "checked_at"],
+                        name="services_se_service_88bd52_idx",
+                    )
+                ],
             },
         ),
     ]

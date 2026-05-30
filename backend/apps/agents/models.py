@@ -1,4 +1,5 @@
 """Agents (Hermes, Claude Code, etc.) and their session history."""
+
 from django.db import models
 from apps.core.models import BaseModel
 
@@ -7,8 +8,10 @@ from apps.core.models import BaseModel
 # Choices — enumeration of known agent types
 # ─────────────────────────────────────────────
 
+
 class AgentType(models.TextChoices):
     """Known agent types that can be registered in the system."""
+
     HERMES = "hermes", "Hermes"
     CLAUDE_CODE = "claude_code", "Claude Code"
     WINDSURF = "windsurf", "Windsurf"
@@ -19,6 +22,7 @@ class AgentType(models.TextChoices):
 # ─────────────────────────────────────────────
 # Models — Agent + AgentSession
 # ─────────────────────────────────────────────
+
 
 class Agent(BaseModel):
     """
@@ -47,11 +51,14 @@ class AgentSession(BaseModel):
     """
 
     agent = models.ForeignKey(
-        Agent, on_delete=models.CASCADE, related_name="sessions",
+        Agent,
+        on_delete=models.CASCADE,
+        related_name="sessions",
     )
     project = models.ForeignKey(
         "projects.Project",
-        null=True, blank=True,
+        null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name="agent_sessions",
     )

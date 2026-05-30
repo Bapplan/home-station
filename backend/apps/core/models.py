@@ -4,6 +4,7 @@ Core abstract models and shared enums.
 BaseModel — UUID PK, created/updated timestamps, newest-first ordering.
 Inherit on every concrete model so the API has stable, non-enumerable IDs.
 """
+
 import uuid
 from django.db import models
 

@@ -1,4 +1,5 @@
 """HermesReader: read-only adapter over ~/.hermes — returns dicts."""
+
 import json
 from pathlib import Path
 from apps.hermes.services.hermes_reader import HermesReader

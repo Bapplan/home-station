@@ -1,4 +1,5 @@
 """Document list/retrieve endpoints."""
+
 import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
@@ -21,7 +22,7 @@ def test_list_requires_auth():
 @pytest.mark.django_db
 def test_list_documents(client):
     Document.objects.create(
-        title="x", path="/x", path_hash="h",
-        document_type=DocumentType.NOTE)
+        title="x", path="/x", path_hash="h", document_type=DocumentType.NOTE
+    )
     resp = client.get("/api/documents/")
     assert resp.status_code == 200

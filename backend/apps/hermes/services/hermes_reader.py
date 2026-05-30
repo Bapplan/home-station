@@ -6,6 +6,7 @@ them without binding the schema to Hermes' on-disk format. If a file is
 missing, the reader returns a safe default — Hermes might not be installed
 or running on this host, and the dashboard must still render.
 """
+
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,6 +15,7 @@ from pathlib import Path
 # ─────────────────────────────────────────────
 # HermesReader — reads JSON files from a root directory
 # ─────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class HermesReader:

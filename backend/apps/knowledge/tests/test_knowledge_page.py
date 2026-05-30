@@ -1,4 +1,5 @@
 """KnowledgePage: defaults, path uniqueness, status choices, FK to Project."""
+
 import pytest
 from django.db import IntegrityError
 from apps.knowledge.models import KnowledgePage, PageStatus
@@ -31,8 +32,7 @@ def test_path_is_unique():
 @pytest.mark.django_db
 def test_fk_project_set_null_on_delete():
     proj = Project.objects.create(name="C-App", slug="c-app")
-    page = KnowledgePage.objects.create(
-        title="x", slug="x", path="p.md", project=proj)
+    page = KnowledgePage.objects.create(title="x", slug="x", path="p.md", project=proj)
     proj.delete()
     page.refresh_from_db()
     assert page.project is None
@@ -40,5 +40,9 @@ def test_fk_project_set_null_on_delete():
 
 def test_page_status_choices():
     assert set(PageStatus.values) == {
-        "draft", "needs_review", "approved", "stale", "orphan"
+        "draft",
+        "needs_review",
+        "approved",
+        "stale",
+        "orphan",
     }

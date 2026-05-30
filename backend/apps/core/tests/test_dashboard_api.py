@@ -1,4 +1,5 @@
 """GET /api/dashboard/summary/ — single round-trip for home page cards."""
+
 import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
@@ -34,8 +35,7 @@ def test_summary_counts_active_projects(client):
 @pytest.mark.django_db
 def test_summary_counts_open_review_items(client):
     ReviewItem.objects.create(item_type=ReviewItemType.STALE_PAGE, title="o")
-    closed = ReviewItem.objects.create(
-        item_type=ReviewItemType.STALE_PAGE, title="c")
+    closed = ReviewItem.objects.create(item_type=ReviewItemType.STALE_PAGE, title="c")
     closed.status = ReviewItemStatus.MERGED
     closed.save()
     resp = client.get("/api/dashboard/summary/")
@@ -45,7 +45,8 @@ def test_summary_counts_open_review_items(client):
 @pytest.mark.django_db
 def test_summary_counts_stale_pages(client):
     KnowledgePage.objects.create(
-        title="s", slug="s", path="s.md", status=PageStatus.STALE)
+        title="s", slug="s", path="s.md", status=PageStatus.STALE
+    )
     resp = client.get("/api/dashboard/summary/")
     assert resp.json()["wiki_stale"] == 1
 
@@ -53,7 +54,8 @@ def test_summary_counts_stale_pages(client):
 @pytest.mark.django_db
 def test_summary_lists_services(client):
     ServiceStatus.objects.create(
-        name="PG", slug="pg", service_type=ServiceType.DATABASE)
+        name="PG", slug="pg", service_type=ServiceType.DATABASE
+    )
     resp = client.get("/api/dashboard/summary/")
     services = resp.json()["services"]
     assert any(s["slug"] == "pg" for s in services)

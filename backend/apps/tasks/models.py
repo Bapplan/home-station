@@ -1,4 +1,5 @@
 """Review queue — the only gate for changes into the Knowledge Vault."""
+
 from django.db import models
 from apps.core.models import BaseModel, Priority
 
@@ -7,8 +8,10 @@ from apps.core.models import BaseModel, Priority
 # Choices — item type and lifecycle status
 # ─────────────────────────────────────────────
 
+
 class ReviewItemType(models.TextChoices):
     """Classifies what kind of knowledge change is being proposed."""
+
     WIKI_UPDATE = "wiki_update", "Wiki update"
     NEW_DOCUMENT = "new_document", "New document"
     MISSING_DOC = "missing_doc", "Missing project doc"
@@ -20,6 +23,7 @@ class ReviewItemType(models.TextChoices):
 
 class ReviewItemStatus(models.TextChoices):
     """Lifecycle state of a review item."""
+
     OPEN = "open", "Open"
     APPROVED = "approved", "Approved"
     REJECTED = "rejected", "Rejected"
@@ -29,6 +33,7 @@ class ReviewItemStatus(models.TextChoices):
 # ─────────────────────────────────────────────
 # Model — ReviewItem
 # ─────────────────────────────────────────────
+
 
 class ReviewItem(BaseModel):
     """
@@ -57,7 +62,8 @@ class ReviewItem(BaseModel):
     # source_agent — optional agent that created this item.
     source_agent = models.ForeignKey(
         "agents.Agent",
-        null=True, blank=True,
+        null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name="review_items",
     )
@@ -72,8 +78,7 @@ class ReviewItem(BaseModel):
             models.UniqueConstraint(
                 fields=["dedupe_key"],
                 condition=(
-                    models.Q(dedupe_key__gt="")
-                    & models.Q(status=ReviewItemStatus.OPEN)
+                    models.Q(dedupe_key__gt="") & models.Q(status=ReviewItemStatus.OPEN)
                 ),
                 name="uniq_open_dedupe_key",
             )

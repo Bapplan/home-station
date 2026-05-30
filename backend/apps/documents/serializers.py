@@ -1,4 +1,5 @@
 """Serializer for Document metadata records."""
+
 from rest_framework import serializers
 from .models import Document
 

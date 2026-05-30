@@ -5,6 +5,7 @@ Environment-driven via python-dotenv; never hardcode secrets. The
 KNOWLEDGE_VAULT_PATH / HERMES_DATA_PATH / PROJECTS_PATH variables point at
 read-only mounts (`:ro`) when running under docker compose.
 """
+
 from pathlib import Path
 import os
 from dotenv import load_dotenv
@@ -107,8 +108,9 @@ Q_CLUSTER = {
     },
 }
 
-CORS_ALLOWED_ORIGINS = [o for o in
-    os.environ.get("DJANGO_CORS_ALLOWED_ORIGINS", "").split(",") if o]
+CORS_ALLOWED_ORIGINS = [
+    o for o in os.environ.get("DJANGO_CORS_ALLOWED_ORIGINS", "").split(",") if o
+]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 TIME_ZONE = "UTC"

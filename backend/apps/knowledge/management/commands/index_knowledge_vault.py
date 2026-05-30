@@ -11,6 +11,7 @@ Behavior:
 - ReviewItems raised (via dedupe_key) for missing frontmatter + stale pages
   so the review queue doesn't re-create them on every run.
 """
+
 import hashlib
 import re
 from datetime import datetime, timedelta, timezone

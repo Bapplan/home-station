@@ -5,6 +5,7 @@ Returns a merged, type-tagged list. Each row carries a rank (float).
 Frontend can sort/group as needed; we don't pre-sort here so type-grouping
 on the client is cheap.
 """
+
 from django.contrib.postgres.search import (
     SearchQuery,
     SearchRank,
@@ -22,6 +23,7 @@ from apps.projects.models import Project
 # ─────────────────────────────────────────────
 # Search endpoint — merges results from all three entity types
 # ─────────────────────────────────────────────
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -53,18 +55,32 @@ def search(request):
 
     return Response(
         [
-            {"type": "project", "id": str(p.id), "slug": p.slug,
-             "name": p.name, "rank": float(p.rank)}
+            {
+                "type": "project",
+                "id": str(p.id),
+                "slug": p.slug,
+                "name": p.name,
+                "rank": float(p.rank),
+            }
             for p in projects
         ]
         + [
-            {"type": "knowledge_page", "id": str(p.id), "title": p.title,
-             "path": p.path, "rank": float(p.rank)}
+            {
+                "type": "knowledge_page",
+                "id": str(p.id),
+                "title": p.title,
+                "path": p.path,
+                "rank": float(p.rank),
+            }
             for p in pages
         ]
         + [
-            {"type": "document", "id": str(d.id), "title": d.title,
-             "rank": float(d.rank)}
+            {
+                "type": "document",
+                "id": str(d.id),
+                "title": d.title,
+                "rank": float(d.rank),
+            }
             for d in docs
         ]
     )

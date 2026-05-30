@@ -1,4 +1,5 @@
 """Agent + AgentSession: defaults, FK behavior, choices."""
+
 import pytest
 from django.db import IntegrityError
 from apps.agents.models import Agent, AgentType, AgentSession
@@ -7,8 +8,9 @@ from apps.projects.models import Project
 
 @pytest.mark.django_db
 def test_agent_defaults():
-    a = Agent.objects.create(name="Claude Code", slug="claude-code",
-                             agent_type=AgentType.CLAUDE_CODE)
+    a = Agent.objects.create(
+        name="Claude Code", slug="claude-code", agent_type=AgentType.CLAUDE_CODE
+    )
     assert a.metadata == {}
     assert a.description == ""
     assert a.id is not None
@@ -23,8 +25,7 @@ def test_agent_slug_unique():
 
 @pytest.mark.django_db
 def test_session_creates_and_links_agent():
-    a = Agent.objects.create(name="Hermes", slug="hermes",
-                             agent_type=AgentType.HERMES)
+    a = Agent.objects.create(name="Hermes", slug="hermes", agent_type=AgentType.HERMES)
     s = AgentSession.objects.create(agent=a, summary="indexing run")
     assert s.agent == a
     assert s.started_at is not None
@@ -53,5 +54,9 @@ def test_session_cascades_on_agent_delete():
 
 def test_agent_type_choices():
     assert set(AgentType.values) == {
-        "hermes", "claude_code", "windsurf", "codex", "custom"
+        "hermes",
+        "claude_code",
+        "windsurf",
+        "codex",
+        "custom",
     }

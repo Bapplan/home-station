@@ -1,4 +1,5 @@
 """Project read-only API + readiness/git-status actions."""
+
 import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
@@ -47,7 +48,8 @@ def test_readiness_action(client):
 @pytest.mark.django_db
 def test_git_status_action(client):
     Project.objects.create(
-        name="C-App", slug="c-app",
+        name="C-App",
+        slug="c-app",
         git_metadata={"branch": "main", "dirty": False},
     )
     resp = client.get("/api/projects/c-app/git-status/")

@@ -1,4 +1,5 @@
 """ModelUsage list/retrieve endpoints."""
+
 import pytest
 from decimal import Decimal
 from rest_framework.test import APIClient
@@ -22,6 +23,7 @@ def test_list_requires_auth():
 @pytest.mark.django_db
 def test_list_usage(client):
     ModelUsage.objects.create(
-        provider="anthropic", model="claude", cost_usd=Decimal("0.01"))
+        provider="anthropic", model="claude", cost_usd=Decimal("0.01")
+    )
     resp = client.get("/api/model-usage/")
     assert resp.status_code == 200

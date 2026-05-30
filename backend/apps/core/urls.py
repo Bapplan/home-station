@@ -1,4 +1,5 @@
 """Core routes — dashboard summary."""
+
 from django.urls import path
 from .views import dashboard_summary
 

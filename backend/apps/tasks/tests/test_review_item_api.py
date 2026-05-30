@@ -1,4 +1,5 @@
 """ReviewItem list/retrieve + approve/reject actions."""
+
 import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
@@ -20,8 +21,7 @@ def test_list_requires_auth():
 
 @pytest.mark.django_db
 def test_list_returns_items(client):
-    ReviewItem.objects.create(
-        item_type=ReviewItemType.STALE_PAGE, title="A")
+    ReviewItem.objects.create(item_type=ReviewItemType.STALE_PAGE, title="A")
     resp = client.get("/api/review-items/")
     assert resp.status_code == 200
 
@@ -29,7 +29,8 @@ def test_list_returns_items(client):
 @pytest.mark.django_db
 def test_approve_action(client):
     r = ReviewItem.objects.create(
-        item_type=ReviewItemType.STALE_PAGE, title="x", dedupe_key="dk1")
+        item_type=ReviewItemType.STALE_PAGE, title="x", dedupe_key="dk1"
+    )
     resp = client.post(f"/api/review-items/{r.id}/approve/")
     assert resp.status_code == 200
     r.refresh_from_db()
@@ -39,7 +40,8 @@ def test_approve_action(client):
 @pytest.mark.django_db
 def test_reject_action(client):
     r = ReviewItem.objects.create(
-        item_type=ReviewItemType.STALE_PAGE, title="x", dedupe_key="dk2")
+        item_type=ReviewItemType.STALE_PAGE, title="x", dedupe_key="dk2"
+    )
     resp = client.post(f"/api/review-items/{r.id}/reject/")
     assert resp.status_code == 200
     r.refresh_from_db()
@@ -48,7 +50,6 @@ def test_reject_action(client):
 
 @pytest.mark.django_db
 def test_approve_get_disallowed(client):
-    r = ReviewItem.objects.create(
-        item_type=ReviewItemType.STALE_PAGE, title="x")
+    r = ReviewItem.objects.create(item_type=ReviewItemType.STALE_PAGE, title="x")
     resp = client.get(f"/api/review-items/{r.id}/approve/")
     assert resp.status_code == 405  # method not allowed

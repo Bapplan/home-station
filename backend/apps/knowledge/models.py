@@ -1,4 +1,5 @@
 """Indexed metadata for one markdown page in the Knowledge Vault."""
+
 from django.db import models
 from apps.core.models import BaseModel
 
@@ -6,6 +7,7 @@ from apps.core.models import BaseModel
 # ─────────────────────────────────────────────
 # Status Choices — lifecycle states for a knowledge page
 # ─────────────────────────────────────────────
+
 
 class PageStatus(models.TextChoices):
     DRAFT = "draft", "Draft"
@@ -18,6 +20,7 @@ class PageStatus(models.TextChoices):
 # ─────────────────────────────────────────────
 # KnowledgePage — represents one indexed markdown file
 # ─────────────────────────────────────────────
+
 
 class KnowledgePage(BaseModel):
     """
@@ -33,7 +36,8 @@ class KnowledgePage(BaseModel):
     # Optional link to a project; nulled out if project is deleted
     project = models.ForeignKey(
         "projects.Project",
-        null=True, blank=True,
+        null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name="pages",
     )

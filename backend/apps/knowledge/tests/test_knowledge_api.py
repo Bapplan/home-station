@@ -1,4 +1,5 @@
 """KnowledgePage list/retrieve + /health/ aggregation endpoint."""
+
 import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
@@ -28,16 +29,25 @@ def test_list_pages(client):
 @pytest.mark.django_db
 def test_health_aggregates(client):
     KnowledgePage.objects.create(
-        title="ok", slug="ok", path="ok.md",
-        frontmatter={"title": "ok"}, status=PageStatus.APPROVED,
+        title="ok",
+        slug="ok",
+        path="ok.md",
+        frontmatter={"title": "ok"},
+        status=PageStatus.APPROVED,
     )
     KnowledgePage.objects.create(
-        title="no_fm", slug="no-fm", path="no-fm.md",
-        frontmatter={}, status=PageStatus.DRAFT,
+        title="no_fm",
+        slug="no-fm",
+        path="no-fm.md",
+        frontmatter={},
+        status=PageStatus.DRAFT,
     )
     KnowledgePage.objects.create(
-        title="stale", slug="stale", path="stale.md",
-        frontmatter={"title": "s"}, status=PageStatus.STALE,
+        title="stale",
+        slug="stale",
+        path="stale.md",
+        frontmatter={"title": "s"},
+        status=PageStatus.STALE,
     )
     resp = client.get("/api/knowledge/health/")
     assert resp.status_code == 200

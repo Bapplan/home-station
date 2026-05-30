@@ -1,4 +1,5 @@
 """Read-only agent + session endpoints."""
+
 from rest_framework import mixins, viewsets
 
 from .models import Agent, AgentSession
@@ -8,6 +9,7 @@ from .serializers import AgentSerializer, AgentSessionSerializer
 # ─────────────────────────────────────────────
 # ViewSets — list + retrieve only; no mutations
 # ─────────────────────────────────────────────
+
 
 class AgentViewSet(
     mixins.ListModelMixin,

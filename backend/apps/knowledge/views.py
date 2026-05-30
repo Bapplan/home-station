@@ -1,4 +1,5 @@
 """KnowledgePage read-only endpoints + /health/ aggregation."""
+
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -11,6 +12,7 @@ from .serializers import KnowledgePageSerializer
 # ─────────────────────────────────────────────
 # ViewSet — list + retrieve only; no mutations
 # ─────────────────────────────────────────────
+
 
 class KnowledgePageViewSet(
     mixins.ListModelMixin,
@@ -31,6 +33,7 @@ class KnowledgePageViewSet(
 # Health aggregate — standalone function view
 # ─────────────────────────────────────────────
 
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def knowledge_health(request):
@@ -40,10 +43,12 @@ def knowledge_health(request):
     Returns counts for: total, missing_frontmatter, stale, orphan, draft.
     """
     qs = KnowledgePage.objects.all()
-    return Response({
-        "total": qs.count(),
-        "missing_frontmatter": qs.filter(frontmatter={}).count(),
-        "stale": qs.filter(status=PageStatus.STALE).count(),
-        "orphan": qs.filter(status=PageStatus.ORPHAN).count(),
-        "draft": qs.filter(status=PageStatus.DRAFT).count(),
-    })
+    return Response(
+        {
+            "total": qs.count(),
+            "missing_frontmatter": qs.filter(frontmatter={}).count(),
+            "stale": qs.filter(status=PageStatus.STALE).count(),
+            "orphan": qs.filter(status=PageStatus.ORPHAN).count(),
+            "draft": qs.filter(status=PageStatus.DRAFT).count(),
+        }
+    )

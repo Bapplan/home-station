@@ -6,6 +6,7 @@ Run on a schedule via django-q2 (Task 24) or manually via `just scan-repos`.
 
 Readiness: percentage of canonical docs present (0..100).
 """
+
 import subprocess
 from pathlib import Path
 
@@ -40,9 +41,13 @@ class Command(BaseCommand):
                 continue
             p.git_metadata = self._git(path)
             p.readiness_score = self._readiness(path)
-            p.save(update_fields=[
-                "git_metadata", "readiness_score", "updated_at",
-            ])
+            p.save(
+                update_fields=[
+                    "git_metadata",
+                    "readiness_score",
+                    "updated_at",
+                ]
+            )
 
     # ─────────────────────────────────────────────
     # git metadata collection
@@ -52,11 +57,14 @@ class Command(BaseCommand):
 
         Uses check=False so failures on weird repos don't crash the whole scan.
         """
+
         def run(args: list[str]) -> str:
             return subprocess.run(
                 ["git", *args],
                 cwd=path,
-                capture_output=True, text=True, check=False,
+                capture_output=True,
+                text=True,
+                check=False,
             ).stdout.strip()
 
         return {

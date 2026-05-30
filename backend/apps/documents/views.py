@@ -1,4 +1,5 @@
 """Document read endpoints."""
+
 from rest_framework import mixins, viewsets
 from .models import Document
 from .serializers import DocumentSerializer

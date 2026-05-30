@@ -6,6 +6,7 @@ types (database/docker/process/file_path) are stubbed as "unknown" for the
 MVP — they still record a history row so the dashboard can show "last
 checked" instead of stale data.
 """
+
 import time
 from typing import Tuple
 
@@ -36,9 +37,13 @@ class Command(BaseCommand):
             )
             svc.current_status = status
             svc.last_checked_at = timezone.now()
-            svc.save(update_fields=[
-                "current_status", "last_checked_at", "updated_at",
-            ])
+            svc.save(
+                update_fields=[
+                    "current_status",
+                    "last_checked_at",
+                    "updated_at",
+                ]
+            )
 
     # ─────────────────────────────────────────────
     # Per-service probe — dispatches by service_type

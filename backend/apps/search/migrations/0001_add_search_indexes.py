@@ -5,6 +5,7 @@ Raw SQL because Django's ORM doesn't (yet) emit immutable expression
 indexes for SearchVector across multiple columns cleanly. RunSQL with
 explicit reverse_sql keeps `migrate --backwards` clean.
 """
+
 from django.db import migrations
 
 

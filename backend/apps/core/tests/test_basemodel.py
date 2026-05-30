@@ -4,6 +4,7 @@ BaseModel class-structure tests.
 Asserts the abstract base contract without needing a concrete DB table —
 concrete-model behavior is exercised in each downstream app's tests.
 """
+
 import uuid
 from django.db import models
 from apps.core.models import BaseModel, Priority

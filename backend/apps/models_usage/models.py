@@ -1,4 +1,5 @@
 """Model/API usage events — supports manual entry and idempotent imports."""
+
 from django.db import models
 from apps.core.models import BaseModel
 
