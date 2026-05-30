@@ -1,6 +1,9 @@
 {
   "include": ["backend"],
+  "exclude": ["**/node_modules", "**/__pycache__", "**/.venv"],
+  "pythonPath": "backend/.venv/bin/python",
   "venvPath": "backend",
   "venv": ".venv",
-  "extraPaths": ["backend"]
+  "extraPaths": ["backend"],
+  "reportMissingImports": "warning"
 }
