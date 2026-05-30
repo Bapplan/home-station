@@ -17,6 +17,7 @@ import {
 
 import HomeRoute from "@/routes/index";
 import ProjectsRoute from "@/routes/projects";
+import ProjectDetailRoute from "@/routes/project-detail";
 import WikiRoute from "@/routes/wiki";
 import ReviewRoute from "@/routes/review";
 import ServicesRoute from "@/routes/services";
@@ -52,7 +53,8 @@ const rootRoute = createRootRoute({
 // ─────────────────────────────────────────────
 const childRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/",         component: HomeRoute }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/projects", component: ProjectsRoute }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/projects",       component: ProjectsRoute }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/projects/$slug", component: ProjectDetailRoute }),
   createRoute({ getParentRoute: () => rootRoute, path: "/wiki",     component: WikiRoute }),
   createRoute({ getParentRoute: () => rootRoute, path: "/review",   component: ReviewRoute }),
   createRoute({ getParentRoute: () => rootRoute, path: "/services", component: ServicesRoute }),
