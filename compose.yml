@@ -3,8 +3,10 @@
 # Dev-DB only (postgres + redis) lives in compose.dev.yml — do not merge.
 #
 # External host paths injected via .env:
-#   HOST_KNOWLEDGE_VAULT, HOST_HERMES_DATA, HOST_PROJECTS
-# All three are mounted :ro (read-only) per spec §1.4 and §18.
+#   HOST_KNOWLEDGE_VAULT, HOST_HERMES_DATA, HOST_PROJECTS — mounted :ro.
+#   HOST_HERMES_INBOX — the ONE narrow writable mount (per redesign-spec D2):
+#     backend writes "Send to Hermes" payloads here; Hermes picks them up
+#     from its own watcher. Everything else under ~/.hermes stays :ro.
 # ─────────────────────────────────────────────
 
 services:
@@ -55,11 +57,13 @@ services:
       REDIS_HOST: redis
       KNOWLEDGE_VAULT_PATH: /knowledge-vault
       HERMES_DATA_PATH: /hermes-data
+      HERMES_INBOX_PATH: /hermes-inbox
       PROJECTS_PATH: /projects
     volumes:
       - ./backend:/app
       - ${HOST_KNOWLEDGE_VAULT}:/knowledge-vault:ro
       - ${HOST_HERMES_DATA}:/hermes-data:ro
+      - ${HOST_HERMES_INBOX}:/hermes-inbox:rw
       - ${HOST_PROJECTS}:/projects:ro
     ports:
       - "8000:8000"
@@ -83,11 +87,13 @@ services:
       REDIS_HOST: redis
       KNOWLEDGE_VAULT_PATH: /knowledge-vault
       HERMES_DATA_PATH: /hermes-data
+      HERMES_INBOX_PATH: /hermes-inbox
       PROJECTS_PATH: /projects
     volumes:
       - ./backend:/app
       - ${HOST_KNOWLEDGE_VAULT}:/knowledge-vault:ro
       - ${HOST_HERMES_DATA}:/hermes-data:ro
+      - ${HOST_HERMES_INBOX}:/hermes-inbox:rw
       - ${HOST_PROJECTS}:/projects:ro
     env_file: [.env]
     depends_on:

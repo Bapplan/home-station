@@ -4,88 +4,151 @@
  * Each route is bound to its own const so TS can track paths in the
  * generated Register type — Link components get full autocomplete +
  * type-checked params.
+ *
+ * Layout: every page renders inside <AppShell /> via the root route.
+ * Error boundaries (D6) live at the root and per-route level; card-level
+ * boundaries are added inside individual pages.
  */
 import {
-  Link,
-  Outlet,
   RouterProvider,
   createRootRoute,
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
 
+import { AppShell } from "@/components/app-shell/AppShell";
+import {
+  RootErrorScreen,
+  RouteErrorScreen,
+} from "@/components/app-shell/ErrorBoundaries";
+
 import HomeRoute from "@/routes/index";
 import ProjectsRoute from "@/routes/projects";
 import ProjectDetailRoute from "@/routes/project-detail";
 import WikiRoute from "@/routes/wiki";
+import DocumentsRoute from "@/routes/documents";
+import HermesRoute from "@/routes/hermes";
 import ReviewRoute from "@/routes/review";
 import ServicesRoute from "@/routes/services";
+import ModelsRoute from "@/routes/models";
 import AgentsRoute from "@/routes/agents";
 import SearchRoute from "@/routes/search";
 import SettingsRoute from "@/routes/settings";
 
 // ─────────────────────────────────────────────
-// Root route — shared nav layout wrapping all pages
+// Root route — AppShell wraps every page; root-level error fallback.
 // ─────────────────────────────────────────────
 const rootRoute = createRootRoute({
-  component: function RootLayout() {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <nav className="border-b p-3 flex gap-4 text-sm">
-          <Link to="/" className="font-semibold">Anders</Link>
-          <Link to="/projects">Projects</Link>
-          <Link to="/wiki">Wiki</Link>
-          <Link to="/review">Review</Link>
-          <Link to="/services">Services</Link>
-          <Link to="/agents">Agents</Link>
-          <Link to="/search">Search</Link>
-          <Link to="/settings" className="ml-auto">Settings</Link>
-        </nav>
-        <main className="p-6"><Outlet /></main>
-      </div>
-    );
-  },
+  component: AppShell,
+  errorComponent: RootErrorScreen,
 });
 
 // ─────────────────────────────────────────────
 // Child routes — each declared as a const so TanStack Router can
-// infer the full path map into the Register interface below.
+// infer the full path map into the Register interface below. Each
+// route gets the per-route error fallback so a single page failure
+// keeps the shell visible.
 // ─────────────────────────────────────────────
-const homeRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/", component: HomeRoute,
-});
-const projectsRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/projects", component: ProjectsRoute,
-});
-const projectDetailRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/projects/$slug", component: ProjectDetailRoute,
-});
-const wikiRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/wiki", component: WikiRoute,
-});
-const reviewRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/review", component: ReviewRoute,
-});
-const servicesRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/services", component: ServicesRoute,
-});
-const agentsRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/agents", component: AgentsRoute,
-});
-const searchRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/search", component: SearchRoute,
-});
-const settingsRoute = createRoute({
-  getParentRoute: () => rootRoute, path: "/settings", component: SettingsRoute,
-});
+const childRoute = <T extends object>(opts: T) =>
+  ({ errorComponent: RouteErrorScreen, ...opts }) as T & {
+    errorComponent: typeof RouteErrorScreen;
+  };
+
+const homeRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/",
+    component: HomeRoute,
+  }),
+);
+const projectsRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/projects",
+    component: ProjectsRoute,
+  }),
+);
+const projectDetailRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/projects/$slug",
+    component: ProjectDetailRoute,
+  }),
+);
+const wikiRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/wiki",
+    component: WikiRoute,
+  }),
+);
+const documentsRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/documents",
+    component: DocumentsRoute,
+  }),
+);
+const hermesRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/hermes",
+    component: HermesRoute,
+  }),
+);
+const reviewRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/review",
+    component: ReviewRoute,
+  }),
+);
+const servicesRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/services",
+    component: ServicesRoute,
+  }),
+);
+const modelsRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/models",
+    component: ModelsRoute,
+  }),
+);
+const agentsRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/agents",
+    component: AgentsRoute,
+  }),
+);
+const searchRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/search",
+    component: SearchRoute,
+  }),
+);
+const settingsRoute = createRoute(
+  childRoute({
+    getParentRoute: () => rootRoute,
+    path: "/settings",
+    component: SettingsRoute,
+  }),
+);
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
   projectsRoute,
   projectDetailRoute,
   wikiRoute,
+  documentsRoute,
+  hermesRoute,
   reviewRoute,
   servicesRoute,
+  modelsRoute,
   agentsRoute,
   searchRoute,
   settingsRoute,
