@@ -89,3 +89,48 @@ def test_returns_all_three_types_in_one_response(client):
     resp = client.get("/api/search/?q=geofence")
     types = {r["type"] for r in resp.json()}
     assert types == {"project", "knowledge_page", "document"}
+
+
+@pytest.mark.django_db
+def test_results_include_url_and_title_for_every_type(client):
+    """Every result must carry `url` and `title` so the frontend can render
+    them uniformly without per-type branching."""
+    Project.objects.create(name="C-App", slug="c-app", description="geofence demo")
+    KnowledgePage.objects.create(
+        title="QRIS notes",
+        slug="qris",
+        path="notes/qris.md",
+        summary="payments and geofence",
+    )
+    Document.objects.create(
+        title="Geofence spec",
+        path="/x",
+        path_hash="hUT",
+        document_type=DocumentType.MARKDOWN,
+        summary="boundary logic",
+    )
+
+    rows = client.get("/api/search/?q=geofence").json()
+    assert rows, "expected matches across all three types"
+    for row in rows:
+        assert "title" in row and row["title"], row
+        assert "url" in row and row["url"].startswith("/"), row
+
+    # Project URL routes to /projects/<slug>
+    project = next(r for r in rows if r["type"] == "project")
+    assert project["url"] == "/projects/c-app"
+
+
+@pytest.mark.django_db
+def test_results_sorted_by_rank_desc(client):
+    """Higher-ranked hits should appear first regardless of type."""
+    Project.objects.create(name="C-App", slug="c-app", description="geofence")
+    KnowledgePage.objects.create(
+        title="Unrelated",
+        slug="u",
+        path="u.md",
+        summary="other content",
+    )
+    rows = client.get("/api/search/?q=geofence").json()
+    ranks = [r["rank"] for r in rows]
+    assert ranks == sorted(ranks, reverse=True)
