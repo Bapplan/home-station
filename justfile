@@ -31,6 +31,9 @@ scan-repos:
 check-services:
     cd backend && uv run manage.py check_services
 
+discover-github:
+    cd backend && uv run manage.py discover_github_repos
+
 # --- typed API client ---
 types:
     cd frontend && npx openapi-typescript http://localhost:8000/api/schema/ -o src/types/api.ts
