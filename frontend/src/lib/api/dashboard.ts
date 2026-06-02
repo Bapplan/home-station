@@ -19,7 +19,12 @@ export type DashboardSummary = {
     state: "running" | "idle" | "down" | "unknown";
     lastSeenAt: string | null;
   };
-  services: {
+  /**
+   * Up/total counts for services. Named `services_summary` to coexist
+   * with the legacy `services` array (list of {slug, name, status})
+   * that older cards still consume.
+   */
+  services_summary: {
     up: number;
     total: number;
   };
@@ -30,6 +35,11 @@ export type DashboardSummary = {
     totalUsd: string;
     spark: Array<{ t: string; v: number }>;
   };
+  /** Legacy fields preserved for existing card components. */
+  active_projects?: number;
+  open_review_items?: number;
+  wiki_stale?: number;
+  services?: Array<{ slug: string; name: string; current_status: string }>;
 };
 
 const SUMMARY_POLL_MS = 5_000;
@@ -55,7 +65,7 @@ export function useDashboardSummary() {
 
 const EMPTY_SUMMARY: DashboardSummary = {
   hermes: { state: "unknown", lastSeenAt: null },
-  services: { up: 0, total: 0 },
+  services_summary: { up: 0, total: 0 },
   openReview: { count: 0 },
   todayCost: { totalUsd: "0.00", spark: [] },
 };

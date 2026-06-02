@@ -25,6 +25,7 @@ import { SidebarNav } from "./SidebarNav";
 import { SidebarFooter } from "./SidebarFooter";
 import { Topbar } from "./Topbar";
 import { CommandPalette, usePaletteController } from "./CommandPalette";
+import { LivenessToasts } from "./LivenessToasts";
 
 export function AppShell() {
   const palette = usePaletteController();
@@ -58,6 +59,7 @@ export function AppShell() {
       </SidebarInset>
 
       <CommandPalette open={palette.open} onOpenChange={palette.setOpen} />
+      <LivenessToasts />
       <Toaster richColors position="bottom-right" />
     </SidebarProvider>
   );

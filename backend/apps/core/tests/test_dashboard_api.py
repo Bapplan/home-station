@@ -59,3 +59,49 @@ def test_summary_lists_services(client):
     resp = client.get("/api/dashboard/summary/")
     services = resp.json()["services"]
     assert any(s["slug"] == "pg" for s in services)
+
+
+# ─────────────────────────────────────────────
+# D3 hero fields — added in redesign-spec PR2 (T12).
+# These coexist with the legacy fields above so existing card consumers
+# continue to work.
+# ─────────────────────────────────────────────
+
+
+@pytest.mark.django_db
+def test_summary_includes_hero_keys(client):
+    """The hero tile shape is stable even with no rows in any table."""
+    data = client.get("/api/dashboard/summary/").json()
+    assert set(data["hermes"].keys()) == {"state", "lastSeenAt"}
+    assert set(data["services_summary"].keys()) == {"up", "total"}
+    assert set(data["openReview"].keys()) == {"count"}
+    assert set(data["todayCost"].keys()) == {"totalUsd", "spark"}
+    assert len(data["todayCost"]["spark"]) == 24
+
+
+@pytest.mark.django_db
+def test_summary_services_summary_counts_up_vs_total(client):
+    ServiceStatus.objects.create(
+        name="A", slug="a", service_type=ServiceType.DATABASE, current_status="ok"
+    )
+    ServiceStatus.objects.create(
+        name="B", slug="b", service_type=ServiceType.DATABASE, current_status="down"
+    )
+    summary = client.get("/api/dashboard/summary/").json()["services_summary"]
+    assert summary == {"up": 1, "total": 2}
+
+
+@pytest.mark.django_db
+def test_summary_hermes_state_is_unknown_when_no_data(client, settings, tmp_path):
+    """No ~/.hermes mount → state="unknown", not "down"."""
+    settings.HERMES_DATA_PATH = str(tmp_path)
+    hermes = client.get("/api/dashboard/summary/").json()["hermes"]
+    assert hermes["state"] == "unknown"
+    assert hermes["lastSeenAt"] is None
+
+
+@pytest.mark.django_db
+def test_summary_open_review_matches_legacy_field(client):
+    ReviewItem.objects.create(item_type=ReviewItemType.STALE_PAGE, title="x")
+    data = client.get("/api/dashboard/summary/").json()
+    assert data["openReview"]["count"] == data["open_review_items"] == 1
