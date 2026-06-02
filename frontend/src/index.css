@@ -128,3 +128,25 @@
     @apply font-sans;
     }
 }
+
+/* ─────────────────────────────────────────────
+ * Wiki markdown typography
+ * Scoped to .wiki-prose so it doesn't bleed into Card / EmptyState etc.
+ * ───────────────────────────────────────────── */
+.wiki-prose {
+  @apply text-sm leading-relaxed text-foreground;
+}
+.wiki-prose h1 { @apply mt-4 mb-2 text-xl font-semibold; }
+.wiki-prose h2 { @apply mt-4 mb-2 text-lg font-semibold; }
+.wiki-prose h3 { @apply mt-3 mb-1 text-base font-semibold; }
+.wiki-prose p  { @apply my-2; }
+.wiki-prose ul { @apply my-2 list-disc pl-5; }
+.wiki-prose ol { @apply my-2 list-decimal pl-5; }
+.wiki-prose code { @apply rounded bg-muted px-1 py-0.5 text-xs; }
+.wiki-prose pre  { @apply my-3 overflow-x-auto rounded bg-muted p-3 text-xs; }
+.wiki-prose pre code { @apply bg-transparent p-0; }
+.wiki-prose blockquote { @apply my-2 border-l-2 border-muted-foreground/40 pl-3 text-muted-foreground italic; }
+.wiki-prose a { @apply text-sky-400 underline-offset-2 hover:underline; }
+.wiki-prose table { @apply my-3 w-full text-xs; }
+.wiki-prose th, .wiki-prose td { @apply border-b border-border/60 px-2 py-1 text-left; }
+.wiki-prose img { @apply my-3 max-w-full rounded; }
