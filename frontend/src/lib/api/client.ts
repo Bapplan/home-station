@@ -51,4 +51,9 @@ export const api = {
       method: "POST",
       body: body === undefined ? undefined : JSON.stringify(body),
     }),
+  patch: <P extends ApiPath>(path: P, body?: unknown) =>
+    request(path as string, {
+      method: "PATCH",
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
 };
