@@ -17,4 +17,5 @@ CSRF_TRUSTED_ORIGINS = [
 
 KNOWLEDGE_VAULT_PATH = Path.home() / "AI-OS" / "knowledge-vault"
 HERMES_DATA_PATH = Path.home() / ".hermes"
+HERMES_INBOX_PATH = Path.home() / ".hermes" / "inbox"
 PROJECTS_PATH = Path.home() / "projects"

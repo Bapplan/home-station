@@ -42,6 +42,19 @@ class HermesReader:
         """Return the list of skills from skills.json, or [] if missing."""
         return self._read_list("skills.json")
 
+    def memory(self) -> dict:
+        """Return the contents of memory.json, or a safe default.
+
+        Hermes stores its long-term memory summaries as a JSON object —
+        keys vary by Hermes version (e.g. "summary", "facts", "recent").
+        We return the raw dict so the frontend can render whichever
+        shape is present.
+        """
+        path = self.root / "memory.json"
+        if not path.exists():
+            return {}
+        return json.loads(path.read_text())
+
     # ─────────────────────────────────────────────
     # Private helpers
     # ─────────────────────────────────────────────

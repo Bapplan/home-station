@@ -120,4 +120,8 @@ STATIC_URL = "static/"
 
 KNOWLEDGE_VAULT_PATH = Path(os.environ.get("KNOWLEDGE_VAULT_PATH", "/knowledge-vault"))
 HERMES_DATA_PATH = Path(os.environ.get("HERMES_DATA_PATH", "/hermes-data"))
+# Narrow writable inbox mount — redesign-spec D2. Everything under
+# HERMES_DATA_PATH stays :ro; HERMES_INBOX_PATH is the single :rw path
+# the dashboard may write to (Q5 "Send to Hermes").
+HERMES_INBOX_PATH = Path(os.environ.get("HERMES_INBOX_PATH", "/hermes-inbox"))
 PROJECTS_PATH = Path(os.environ.get("PROJECTS_PATH", "/projects"))
